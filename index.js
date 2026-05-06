@@ -5,6 +5,10 @@ app.use(express.json());
 const VERIFY_TOKEN = 'mytoken123';
 const MAKE_URL = 'https://hook.eu1.make.com/zqp7xgy1kqxoogmqtx7a3fe36f9ytmxh';
 
+app.get('/', (req, res) => {
+  res.send('OK');
+});
+
 app.get('/webhook', (req, res) => {
   if (req.query['hub.verify_token'] === VERIFY_TOKEN) {
     res.send(req.query['hub.challenge']);
@@ -15,11 +19,15 @@ app.get('/webhook', (req, res) => {
 
 app.post('/webhook', async (req, res) => {
   res.sendStatus(200);
-  await fetch(MAKE_URL, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(req.body)
-  });
+  try {
+    await fetch(MAKE_URL, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(req.body)
+    });
+  } catch(err) {
+    console.log('Error:', err.message);
+  }
 });
 
 app.listen(process.env.PORT || 3000, () => console.log('Running!'));
